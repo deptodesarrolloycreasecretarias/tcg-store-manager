@@ -19,7 +19,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Instalar dependencias de Tauri
         run: |
           sudo apt-get update
@@ -28,10 +28,10 @@ jobs:
             libxdo-dev build-essential libssl-dev pkg-config
 
       # La versión de pnpm sale de "packageManager" en package.json.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           run_install: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: pnpm
@@ -59,7 +59,7 @@ jobs:
       # scripts/gg.sh ejecuta directo (el contenedor distrobox solo existe en desarrollo).
       GG_NO_DISTROBOX: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Las librerías de webkit/GTK hacen falta para compilar el crate (depende de tauri).
       - name: Instalar dependencias de Tauri
         run: |
@@ -68,10 +68,10 @@ jobs:
             libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev \
             libxdo-dev build-essential libssl-dev pkg-config
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           run_install: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: pnpm
@@ -97,7 +97,7 @@ jobs:
         run: pnpm --dir e2e exec playwright test
       - name: Subir reporte de Playwright
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |

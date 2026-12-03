@@ -32,7 +32,7 @@ jobs:
     outputs:
       release_id: ${{ steps.create.outputs.release_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Verificar la versión y crear el borrador
         id: create
         env:
@@ -77,7 +77,7 @@ jobs:
       IS_RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
       RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Instalar dependencias de Tauri (Linux)
         if: matrix.platform == 'linux'
@@ -88,10 +88,10 @@ jobs:
             libxdo-dev build-essential libssl-dev pkg-config rpm
 
       # La versión de pnpm sale de "packageManager" en package.json.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           run_install: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: pnpm
@@ -176,7 +176,7 @@ jobs:
       # En los tags sube los paquetes, .sig y latest.json al borrador creado arriba
       # (los dos sistemas se combinan en el mismo latest.json). Sin releaseId solo compila.
       - name: Compilar paquetes (${{ matrix.bundles }})
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Clave del actualizador (distinta del certificado PFX de Windows).
@@ -185,7 +185,7 @@ jobs:
         with:
           args: --bundles ${{ matrix.bundles }} ${{ steps.config.outputs.config_arg }}
           releaseId: ${{ env.RELEASE_ID }}
-          includeUpdaterJson: ${{ env.UPDATER_ENABLED == 'true' }}
+          uploadUpdaterJson: ${{ env.UPDATER_ENABLED == 'true' }}
           # En Windows la instalación normal es el .exe (NSIS, por usuario).
           updaterJsonPreferNsis: true
 
@@ -230,7 +230,7 @@ jobs:
           Get-ChildItem dist-output | Format-Table Name, Length
 
       - name: Guardar paquetes como artefacto
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tcg-store-manager-${{ matrix.platform }}
           path: dist-output/*
