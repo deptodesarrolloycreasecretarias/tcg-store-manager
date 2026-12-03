@@ -201,7 +201,8 @@ pub async fn apply_retention(dir: &Path, keep: usize) -> ApiResult<Vec<String>> 
         .collect();
     let mut removed = Vec::new();
     for old in autos.into_iter().skip(keep) {
-        match tokio::fs::remove_file(dir.join(&old.file_name)).await {
+        let path = dir.join(&old.file_name);
+        match crate::db::retry_io(|| tokio::fs::remove_file(&path)).await {
             Ok(()) => removed.push(old.file_name),
             Err(e) => tracing::warn!("no se pudo borrar {}: {e}", old.file_name),
         }
@@ -277,7 +278,7 @@ async fn existing_path(state: &AppState, file_name: &str) -> ApiResult<PathBuf> 
 pub async fn delete(state: &AppState, file_name: &str) -> ApiResult<()> {
     let _guard = state.backup_lock.lock().await;
     let path = existing_path(state, file_name).await?;
-    tokio::fs::remove_file(&path).await?;
+    crate::db::retry_io(|| tokio::fs::remove_file(&path)).await?;
     Ok(())
 }
 

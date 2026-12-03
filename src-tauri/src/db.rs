@@ -59,7 +59,7 @@ impl Db {
     pub async fn prepare_restore(&self, source: &Path) -> anyhow::Result<Option<PathBuf>> {
         let tmp = self.restore_tmp_path();
         remove_db_files(&tmp).await?;
-        tokio::fs::copy(source, &tmp)
+        retry_io(|| tokio::fs::copy(source, &tmp))
             .await
             .with_context(|| format!("copiando {}", source.display()))?;
         let ok = verify_db_file(&tmp).await;
@@ -87,7 +87,7 @@ impl Db {
             for suffix in ["-wal", "-shm", "-journal"] {
                 remove_if_exists(&sidecar(db_path, suffix)).await?;
             }
-            tokio::fs::rename(prepared, db_path)
+            retry_io(|| tokio::fs::rename(prepared, db_path))
                 .await
                 .context("reemplazando el archivo de la base de datos")?;
             Ok(())
@@ -174,10 +174,81 @@ fn sidecar(path: &Path, suffix: &str) -> PathBuf {
     PathBuf::from(s)
 }
 
+/// En Windows, el antivirus o el indexador pueden tener abierto un archivo recién
+/// escrito durante unos milisegundos; borrarlo o renombrarlo en ese momento falla
+/// con "acceso denegado" o "archivo en uso". Se reintenta con pausas crecientes
+/// (hasta ~3 s en total). En Linux/macOS esos errores no son transitorios y el
+/// primer intento suele bastar.
+pub(crate) async fn retry_io<T, F, Fut>(mut op: F) -> std::io::Result<T>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = std::io::Result<T>>,
+{
+    const ATTEMPTS: u64 = 10;
+    let mut attempt = 0;
+    loop {
+        match op().await {
+            Err(e) if attempt + 1 < ATTEMPTS && is_transient_lock(&e) => {
+                attempt += 1;
+                tracing::debug!("archivo ocupado, reintento {attempt}: {e}");
+                tokio::time::sleep(Duration::from_millis(50 * attempt)).await;
+            }
+            other => return other,
+        }
+    }
+}
+
+/// Errores de archivo bloqueado: `PermissionDenied` (ERROR_ACCESS_DENIED = 5) o
+/// violación de uso compartido (ERROR_SHARING_VIOLATION = 32, ERROR_LOCK_VIOLATION = 33).
+fn is_transient_lock(e: &std::io::Error) -> bool {
+    cfg!(windows)
+        && (e.kind() == std::io::ErrorKind::PermissionDenied
+            || matches!(e.raw_os_error(), Some(5 | 32 | 33)))
+}
+
 async fn remove_if_exists(path: &Path) -> anyhow::Result<()> {
-    match tokio::fs::remove_file(path).await {
+    match retry_io(|| tokio::fs::remove_file(path)).await {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(anyhow::Error::new(e).context(format!("borrando {}", path.display()))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    #[tokio::test]
+    async fn retry_io_retries_only_transient_locks() {
+        // Un error que no es de bloqueo no se reintenta.
+        let calls = AtomicU32::new(0);
+        let r: std::io::Result<()> = retry_io(|| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            async { Err(std::io::Error::from(std::io::ErrorKind::NotFound)) }
+        })
+        .await;
+        assert!(r.is_err());
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+        // "Archivo en uso" (32): en Windows se reintenta hasta que se libera.
+        let calls = AtomicU32::new(0);
+        let r = retry_io(|| {
+            let n = calls.fetch_add(1, Ordering::SeqCst);
+            async move {
+                if n < 2 {
+                    Err(std::io::Error::from_raw_os_error(32))
+                } else {
+                    Ok(n)
+                }
+            }
+        })
+        .await;
+        if cfg!(windows) {
+            assert_eq!(r.unwrap(), 2);
+        } else {
+            assert!(r.is_err());
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+        }
     }
 }
