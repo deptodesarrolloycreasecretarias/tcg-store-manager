@@ -1,0 +1,29 @@
+TCG Store Manager - versión portable para Windows (64 bits)
+==================================================
+
+Cómo usarla
+-----------
+1. Descomprime esta carpeta completa donde quieras (Escritorio, Documentos o una memoria USB).
+2. Abre "TCG Store Manager.exe".
+   La primera vez, Windows puede mostrar "Windows protegió su PC":
+   da clic en "Más información" y luego en "Ejecutar de todas formas".
+3. La primera vez se abre el asistente para crear la tienda y el usuario administrador.
+
+Dónde se guardan los datos
+--------------------------
+Todo queda dentro de la carpeta "datos", junto al programa: la base de datos,
+los respaldos y la sesión. Para llevarte la tienda a otra PC, copia la carpeta completa.
+No borres ni cambies el nombre de la carpeta "datos": sin ella el programa usa la
+carpeta normal de Windows (AppData) y no verá tus datos.
+
+Importante
+----------
+- Cierra el programa antes de copiar o respaldar la carpeta.
+- Requiere Microsoft Edge WebView2, que ya viene en Windows 10 y 11 actualizados.
+  Si el programa no abre ninguna ventana, instálalo desde:
+  https://developer.microsoft.com/microsoft-edge/webview2/  (opción "Evergreen Bootstrapper")
+- La versión portable no se actualiza sola: para actualizar, descarga la nueva versión
+  y copia tu carpeta "datos" dentro de ella.
+- Para que celulares y otras PCs se conecten (Configuración > Red), Windows pedirá
+  permiso en el firewall la primera vez: acepta en "Redes privadas".
+- No abras la versión portable y la instalada al mismo tiempo: ambas usan el mismo puerto.
