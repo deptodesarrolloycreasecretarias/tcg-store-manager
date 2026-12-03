@@ -709,13 +709,11 @@ async fn red_local_puerto_ocupado() {
     assert_eq!(s, StatusCode::OK);
 
     // Con los 11 puertos ocupados → 409 y lanEnabled queda en false.
+    // Se buscan fuera del rango de puertos dinámicos (49152+), donde Windows
+    // reserva bloques (Hyper-V, WinNAT) y es difícil hallar 11 seguidos.
     let mut held = Vec::new();
     let mut start = 0;
-    'outer: for _ in 0..50 {
-        let candidate = free_port().await;
-        if candidate > 65000 {
-            continue;
-        }
+    'outer: for candidate in (20_000u16..45_000).step_by(97) {
         held.clear();
         for p in candidate..=candidate + 10 {
             match TcpListener::bind((Ipv4Addr::UNSPECIFIED, p)).await {
