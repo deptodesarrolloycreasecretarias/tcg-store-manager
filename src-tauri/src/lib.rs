@@ -232,12 +232,17 @@ async fn open_ranking_window(
         .map_err(|e| e.to_string())
 }
 
-/// Modo portable: si junto al ejecutable hay una carpeta `datos` (o un archivo
+/// Modo portable: si junto al ejecutable (o al .AppImage) hay una carpeta `datos` (o un archivo
 /// `portable.txt`), la base de datos, los respaldos y el perfil del navegador se
 /// guardan ahí en lugar de la carpeta de datos del usuario. Así la app completa
 /// cabe en una memoria USB.
 pub fn portable_data_dir() -> Option<std::path::PathBuf> {
-    let exe = std::env::current_exe().ok()?;
+    // En una AppImage el ejecutable vive en un montaje de solo lectura: la
+    // carpeta `datos` se busca junto al archivo .AppImage ($APPIMAGE).
+    let exe = match std::env::var_os("APPIMAGE") {
+        Some(appimage) => std::path::PathBuf::from(appimage),
+        None => std::env::current_exe().ok()?,
+    };
     let dir = exe.parent()?;
     portable_data_dir_in(dir)
 }

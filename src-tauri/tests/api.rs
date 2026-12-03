@@ -368,6 +368,7 @@ async fn settings_public_and_admin() {
     // Antes del asistente: nombre genérico, sin ciudad ni logo propio.
     assert_eq!(body["storeName"], "Mi tienda");
     assert_eq!(body["storeCity"], "");
+    assert_eq!(body["currency"], "MXN");
     assert!(body["logoVersion"].is_null());
     assert_eq!(body["primaryColor"], "#D23C46");
     assert_eq!(body["secondaryColor"], "#2FA3E6");
@@ -398,6 +399,7 @@ async fn settings_public_and_admin() {
         json!({
             "storeName": "Mi Tienda",
             "storeCity": "",
+            "currency": "MXN",
             "primaryColor": "#D23C46",
             "secondaryColor": "#2FA3E6",
             "backupDir": null,
@@ -740,4 +742,37 @@ async fn pin_lockout_holds_under_parallel_attempts() {
     // Sigue bloqueado incluso con el PIN correcto.
     let (status, _) = app.login(id, "1234").await;
     assert_eq!(status, StatusCode::LOCKED);
+}
+
+#[tokio::test]
+async fn store_currency_setting() {
+    let app = TestApp::new().await;
+    let token = app.setup().await;
+    // Moneda no admitida o mal escrita → 422.
+    for bad in ["XYZ", "pesos", ""] {
+        let (status, body) = app
+            .call(
+                Method::PUT,
+                "/api/settings",
+                Some(&token),
+                Some(json!({ "currency": bad })),
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{bad}: {body}");
+    }
+    // Se normaliza a mayúsculas y llega a la configuración pública.
+    let (status, s) = app
+        .call(
+            Method::PUT,
+            "/api/settings",
+            Some(&token),
+            Some(json!({ "currency": "usd", "storeCity": "  Austin, TX " })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{s}");
+    assert_eq!(s["currency"], "USD");
+    assert_eq!(s["storeCity"], "Austin, TX");
+    let (_, public) = app.get("/api/settings/public", None).await;
+    assert_eq!(public["currency"], "USD");
+    assert_eq!(public["storeCity"], "Austin, TX");
 }

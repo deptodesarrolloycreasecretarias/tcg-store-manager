@@ -2,6 +2,8 @@
   "name": "tcg-store-manager",
   "private": true,
   "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "author": "elery2711",
   "type": "module",
   "packageManager": "pnpm@11.1.1",
   "scripts": {

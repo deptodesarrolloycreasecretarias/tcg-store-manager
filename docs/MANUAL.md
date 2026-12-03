@@ -29,7 +29,7 @@ La primera vez que abres TCG Store Manager aparece un asistente de tres pasos:
 
 Al terminar entras directo a **Inicio**. Después conviene revisar **Configuración**:
 
-- **Tienda:** nombre, colores de la marca (se ven en vivo en toda la app) y si se permite **saldo negativo** (cobrar aunque al cliente no le alcance; queda a deber).
+- **Tienda:** nombre, **ciudad** (sale en las imágenes del podio y del ranking), **logo** (PNG con fondo transparente; si no subes uno se usa el de TCG Store Manager), colores de la marca (se ven en vivo en toda la app), **moneda** (peso mexicano por defecto; 1 crédito vale 1 unidad de esa moneda y cambia el símbolo, los botones de cobro y el conteo de la caja) y si se permite **saldo negativo** (cobrar aunque al cliente no le alcance; queda a deber).
 - **Juegos:** los juegos de cartas que maneja la tienda y sus reglas (por ejemplo, si se permiten empates).
 - **Usuarios:** crea una cuenta para cada persona del staff (ver la siguiente sección).
 - **Puntos:** cuántos puntos de ranking da cada torneo.
@@ -125,7 +125,7 @@ En **Inventario**:
 
 ### 5.5 Créditos
 
-Los **créditos** son el saldo que el cliente tiene en la tienda (1 crédito = $1). Se usan para pagar ventas e inscripciones. En **Créditos**:
+Los **créditos** son el saldo que el cliente tiene en la tienda (1 crédito vale 1 unidad de la moneda de la tienda; por defecto, 1 peso mexicano). Se usan para pagar ventas e inscripciones. En **Créditos**:
 
 - **Recarga:** busca al cliente y toca un monto (50, 100, 200, 500) u **Otro monto**. Deja activado **Cobrada en efectivo** si te pagó en efectivo (entra a la caja); desactívalo si es una cortesía o promoción.
 - **Diario:** todas las operaciones de créditos del día (o del rango que elijas), con filtros. Si hubo un error, el **Administrador** puede **Revertir** la operación indicando el motivo: se crea un movimiento contrario y el saldo se corrige. Nada se borra. Las compras hechas desde **Vender** no se revierten aquí: se cancela la venta. Si reviertes una recarga que se cobró en efectivo y devolviste el dinero, registra un **Retiro** en la caja.

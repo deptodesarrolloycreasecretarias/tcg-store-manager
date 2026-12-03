@@ -16,6 +16,8 @@ pub struct Settings {
     pub store_name: String,
     /// Ciudad de la tienda (opcional): aparece en las imágenes exportadas.
     pub store_city: String,
+    /// Moneda de la tienda (ISO 4217). 1 crédito = 1 unidad de esta moneda.
+    pub currency: String,
     pub primary_color: String,
     pub secondary_color: String,
     pub backup_dir: Option<String>,
@@ -30,6 +32,11 @@ pub struct Settings {
     pub lan_allow_admin: bool,
 }
 
+/// Monedas que la app sabe mostrar (símbolo, billetes y monedas para el corte).
+/// Debe coincidir con `src/utils/currency.ts`.
+pub const SUPPORTED_CURRENCIES: [&str; 8] =
+    ["MXN", "USD", "EUR", "COP", "CLP", "PEN", "ARS", "GTQ"];
+
 /// Puerto por defecto del servidor en la red local.
 pub const DEFAULT_LAN_PORT: u16 = 7780;
 
@@ -38,6 +45,7 @@ impl Default for Settings {
         Self {
             store_name: "Mi tienda".into(),
             store_city: String::new(),
+            currency: "MXN".into(),
             primary_color: "#D23C46".into(),
             secondary_color: "#2FA3E6".into(),
             backup_dir: None,
@@ -57,6 +65,7 @@ impl Default for Settings {
 pub struct PublicSettings {
     pub store_name: String,
     pub store_city: String,
+    pub currency: String,
     pub primary_color: String,
     pub secondary_color: String,
     pub allow_negative_balance: bool,
@@ -69,6 +78,7 @@ impl From<Settings> for PublicSettings {
         Self {
             store_name: s.store_name,
             store_city: s.store_city,
+            currency: s.currency,
             primary_color: s.primary_color,
             secondary_color: s.secondary_color,
             allow_negative_balance: s.allow_negative_balance,
@@ -84,6 +94,7 @@ impl From<Settings> for PublicSettings {
 pub struct SettingsPatch {
     pub store_name: Option<String>,
     pub store_city: Option<String>,
+    pub currency: Option<String>,
     pub primary_color: Option<String>,
     pub secondary_color: Option<String>,
     #[serde(default, deserialize_with = "double_option")]
@@ -155,6 +166,16 @@ async fn validate(patch: SettingsPatch, current: &Settings) -> ApiResult<Map<Str
             ));
         }
         out.insert("storeCity".into(), Value::String(city));
+    }
+    if let Some(code) = patch.currency {
+        let code = code.trim().to_uppercase();
+        if !SUPPORTED_CURRENCIES.contains(&code.as_str()) {
+            return Err(ApiError::validation(format!(
+                "Moneda no admitida. Opciones: {}",
+                SUPPORTED_CURRENCIES.join(", ")
+            )));
+        }
+        out.insert("currency".into(), Value::String(code));
     }
     for (key, value, label) in [
         ("primaryColor", patch.primary_color, "principal"),

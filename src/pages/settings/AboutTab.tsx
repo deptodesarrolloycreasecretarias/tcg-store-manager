@@ -31,8 +31,11 @@ export function AboutTab() {
               Acerca de
             </Typography>
             <Typography variant="h4">{storeName}</Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
-              Administración de clientes, créditos, torneos y ranking para tiendas de cartas.
+            <Typography color="text.secondary" sx={{ mb: 0.5 }}>
+              TCG Store Manager: punto de venta, inventario, créditos, torneos y ranking para tiendas de cartas.
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              © 2026 elery2711 · Software libre bajo la licencia GPL-3.0, sin ninguna garantía.
             </Typography>
 
             {health.isError && (

@@ -42,6 +42,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { CASH_TYPE_LABEL, cashApi, invalidateCash, vqk, type CashShift, type ManualCashMovementType } from "../../api/sales";
 import { useAuth } from "../../auth/AuthContext";
 import { ApiErrorAlert } from "../../components/ErrorAlert";
+import { currency } from "../../utils/currency";
 import { MoneyField } from "../../components/MoneyField";
 import { useToast } from "../../components/Toast";
 import { useLiveInterval } from "../../hooks/useLiveEvents";
@@ -394,9 +395,10 @@ function MovementDialog({ type, onClose }: { type: ManualCashMovementType; onClo
 // Cerrar caja
 // ---------------------------------------------------------------------------
 
-const DENOMINATIONS: { key: string; value: number; label: string }[] = [
-  ...[1000, 500, 200, 100, 50, 20].map((v) => ({ key: `b${v}`, value: v, label: `Billetes de $${v}` })),
-  ...[20, 10, 5, 2, 1, 0.5].map((v) => ({ key: `m${v}`, value: v, label: `Monedas de $${v}` })),
+/** Billetes y monedas de la moneda configurada (Configuración → Tienda). */
+const denominations = (): { key: string; value: number; label: string }[] => [
+  ...currency().bills.map((v) => ({ key: `b${v}`, value: v, label: `Billetes de ${formatMoney(v)}` })),
+  ...currency().coins.map((v) => ({ key: `m${v}`, value: v, label: `Monedas de ${formatMoney(v)}` })),
 ];
 
 function CloseCashDialog({ shift, onClose, onPrint }: { shift: CashShift; onClose: () => void; onPrint: (s: CashShift) => void }) {
@@ -407,7 +409,7 @@ function CloseCashDialog({ shift, onClose, onPrint }: { shift: CashShift; onClos
   const [note, setNote] = useState("");
   const [closed, setClosed] = useState<CashShift | null>(null);
 
-  const denomTotal = fromCents(DENOMINATIONS.reduce((acc, d) => acc + (Number(counts[d.key]) || 0) * toCents(d.value), 0));
+  const denomTotal = fromCents(denominations().reduce((acc, d) => acc + (Number(counts[d.key]) || 0) * toCents(d.value), 0));
   const value = byDenom ? denomTotal : parseAmountOrZero(counted);
   const diff = value !== null ? cashDifference(value, shift.expected) : null;
 
@@ -454,7 +456,7 @@ function CloseCashDialog({ shift, onClose, onPrint }: { shift: CashShift; onClos
           <FormControlLabel control={<Switch checked={byDenom} onChange={(e) => setByDenom(e.target.checked)} />} label="Contar por denominación" />
           <Collapse in={byDenom} unmountOnExit>
             <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 1.25 }}>
-              {DENOMINATIONS.map((d) => {
+              {denominations().map((d) => {
                 const n = Number(counts[d.key]) || 0;
                 return (
                   <TextField

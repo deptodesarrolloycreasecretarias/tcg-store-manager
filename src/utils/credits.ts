@@ -1,4 +1,5 @@
 import type { OperationType } from "../api/types";
+import { formatCurrency } from "./currency";
 
 const LOCALE = "es-MX";
 const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
@@ -9,10 +10,10 @@ export function formatCredits(n: number | null | undefined): string {
   return `${nf.format(n)} cr`;
 }
 
-/** Dinero en efectivo: "$150", "$12.5". */
+/** Dinero en la moneda de la tienda: "$150", "€12.5" (1 crédito = 1 unidad). */
 export function formatMoney(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "—";
-  return `$${nf.format(n)}`;
+  return formatCurrency(n);
 }
 
 /** Con signo explícito: "+150 cr", "−12.5 cr". */

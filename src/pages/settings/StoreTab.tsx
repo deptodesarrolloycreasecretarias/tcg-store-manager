@@ -6,6 +6,7 @@ import {
   Chip,
   FormControlLabel,
   InputAdornment,
+  MenuItem,
   Skeleton,
   Snackbar,
   Stack,
@@ -27,6 +28,7 @@ import { errorMessage } from "../../api/client";
 import { api, qk } from "../../api/endpoints";
 import type { PublicSettings, Settings } from "../../api/types";
 import { StoreLogoField } from "./StoreLogoField";
+import { CURRENCIES, DEFAULT_CURRENCY } from "../../utils/currency";
 import { SectionCard } from "../../components/SectionCard";
 import { useBrand } from "../../theme/BrandProvider";
 import { BRAND, isHexColor } from "../../theme/theme";
@@ -45,6 +47,7 @@ function StoreForm({ settings }: { settings: Settings }) {
   const { setPreview } = useBrand();
   const [storeName, setStoreName] = useState(settings.storeName);
   const [storeCity, setStoreCity] = useState(settings.storeCity ?? "");
+  const [currencyCode, setCurrencyCode] = useState(settings.currency ?? DEFAULT_CURRENCY);
   const [primary, setPrimary] = useState(settings.primaryColor);
   const [secondary, setSecondary] = useState(settings.secondaryColor);
   const [port, setPort] = useState(String(settings.serverPort));
@@ -63,6 +66,7 @@ function StoreForm({ settings }: { settings: Settings }) {
   const dirty =
     storeName.trim() !== settings.storeName ||
     storeCity.trim() !== (settings.storeCity ?? "") ||
+    currencyCode !== (settings.currency ?? DEFAULT_CURRENCY) ||
     primary.toLowerCase() !== settings.primaryColor.toLowerCase() ||
     secondary.toLowerCase() !== settings.secondaryColor.toLowerCase() ||
     portNum !== settings.serverPort ||
@@ -73,6 +77,7 @@ function StoreForm({ settings }: { settings: Settings }) {
       api.updateSettings({
         storeName: storeName.trim(),
         storeCity: storeCity.trim(),
+        currency: currencyCode,
         primaryColor: primary,
         secondaryColor: secondary,
         serverPort: portNum,
@@ -84,6 +89,7 @@ function StoreForm({ settings }: { settings: Settings }) {
         ...old,
         storeName: s.storeName,
         storeCity: s.storeCity,
+        currency: s.currency,
         primaryColor: s.primaryColor,
         secondaryColor: s.secondaryColor,
         allowNegativeBalance: s.allowNegativeBalance,
@@ -95,6 +101,7 @@ function StoreForm({ settings }: { settings: Settings }) {
   const reset = () => {
     setStoreName(settings.storeName);
     setStoreCity(settings.storeCity ?? "");
+    setCurrencyCode(settings.currency ?? DEFAULT_CURRENCY);
     setPrimary(settings.primaryColor);
     setSecondary(settings.secondaryColor);
     setPort(String(settings.serverPort));
@@ -137,7 +144,21 @@ function StoreForm({ settings }: { settings: Settings }) {
             />
           </SectionCard>
 
-          <SectionCard icon={<TollRounded />} title="Créditos" subtitle="Reglas para cobros y saldos de los clientes.">
+          <SectionCard icon={<TollRounded />} title="Moneda y créditos" subtitle="Moneda de los precios y reglas de los saldos de los clientes.">
+            <TextField
+              select
+              label="Moneda"
+              value={currencyCode}
+              onChange={(e) => setCurrencyCode(e.target.value)}
+              helperText={`1 crédito = 1 ${CURRENCIES.find((c) => c.code === currencyCode)?.name.toLowerCase() ?? currencyCode}. Cambia el símbolo, los botones de cobro y el conteo de la caja.`}
+              sx={{ maxWidth: 360, mb: 2 }}
+            >
+              {CURRENCIES.map((c) => (
+                <MenuItem key={c.code} value={c.code}>
+                  {c.name} ({c.code})
+                </MenuItem>
+              ))}
+            </TextField>
             <FormControlLabel
               control={<Switch checked={allowNegative} onChange={(e) => setAllowNegative(e.target.checked)} color="warning" />}
               label={

@@ -103,6 +103,20 @@ test.describe.serial("Fase 1: configuración, acceso y administración", () => {
     await page.getByRole("button", { name: /guardar/i }).first().click();
     await expect.poll(async () => (await pub()).storeName).toBe("Tienda Demo");
 
+    // Moneda: cambia el símbolo en toda la app; se regresa a pesos para el resto de las pruebas.
+    expect((await pub()).currency).toBe("MXN");
+    await page.getByLabel("Moneda").click();
+    await page.getByRole("option", { name: "Euro (EUR)" }).click();
+    await page.getByRole("button", { name: /guardar/i }).first().click();
+    await expect.poll(async () => (await pub()).currency).toBe("EUR");
+    await page.goto("/#/vender/caja");
+    await expect(page.getByLabel("Fondo inicial").locator("xpath=..")).toContainText("€");
+    await page.goto("/#/configuracion/tienda");
+    await page.getByLabel("Moneda").click();
+    await page.getByRole("option", { name: "Peso mexicano (MXN)" }).click();
+    await page.getByRole("button", { name: /guardar/i }).first().click();
+    await expect.poll(async () => (await pub()).currency).toBe("MXN");
+
     // Logo propio: se sube, se sirve sin sesión y se puede quitar.
     expect((await pub()).logoVersion).toBeNull();
     await page.getByLabel("Archivo del logo").setInputFiles(resolve(import.meta.dirname, "../../assets/logo.png"));

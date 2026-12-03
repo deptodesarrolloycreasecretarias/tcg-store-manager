@@ -49,7 +49,7 @@ test.describe.serial("Fase 2: clientes, créditos, catálogo y reportes", () => 
     const dlg = page.getByRole("dialog");
     await dlg.getByLabel("Nombre").fill("José Pérez");
     await dlg.getByLabel("Apodo").fill("Pepe");
-    await dlg.getByLabel("Teléfono").fill("311-123-4567");
+    await dlg.getByLabel("Teléfono").fill("000-123-4567");
     await dlg.getByRole("button", { name: "Crear cliente" }).click();
     await expect(page).toHaveURL(/#\/clientes(\/\d+)?/);
 
@@ -57,7 +57,7 @@ test.describe.serial("Fase 2: clientes, créditos, catálogo y reportes", () => 
     const search = page.getByPlaceholder(/Buscar por nombre/);
     await search.fill("jose perez");
     await expect(page.getByText("José Pérez").first()).toBeVisible();
-    await search.fill("3111234567");
+    await search.fill("0001234567");
     await expect(page.getByText("José Pérez").first()).toBeVisible();
     await search.fill("zzz-no-existe");
     await expect(page.getByText("José Pérez")).toHaveCount(0);

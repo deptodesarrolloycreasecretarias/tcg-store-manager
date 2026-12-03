@@ -31,6 +31,7 @@
       "nsis",
       "msi",
       "deb",
+      "rpm",
       "appimage"
     ],
     "icon": [
@@ -41,6 +42,9 @@
       "icons/icon.ico"
     ],
     "publisher": "TCG Store Manager",
+    "category": "Business",
+    "license": "GPL-3.0-only",
+    "copyright": "© 2026 elery2711",
     "shortDescription": "Administración de tienda y torneos de cartas",
     "windows": {
       "webviewInstallMode": {

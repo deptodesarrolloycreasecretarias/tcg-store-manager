@@ -54,6 +54,7 @@ import { ApiErrorAlert } from "../../components/ErrorAlert";
 import { PageHeader } from "../../components/PageHeader";
 import { useToast } from "../../components/Toast";
 import { formatCredits, formatMoney } from "../../utils/credits";
+import { currencySymbol } from "../../utils/currency";
 import {
   FORMAT_META,
   FORMATS,
@@ -471,7 +472,7 @@ export function TournamentFormPage({ editId }: { editId?: number }) {
               {/* Inscripción */}
               <Section icon={<HowToRegRounded />} title="Inscripción">
                 <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 2 }}>
-                  <NumField label="Costo de inscripción" value={config.entryFee} decimals disabled={dis("entryFee")} onChange={(v) => set("entryFee", v ?? 0)} error={!!errors.entryFee} helper={errors.entryFee ?? "En pesos · 0 = gratis"} suffix="$" />
+                  <NumField label="Costo de inscripción" value={config.entryFee} decimals disabled={dis("entryFee")} onChange={(v) => set("entryFee", v ?? 0)} error={!!errors.entryFee} helper={errors.entryFee ?? "0 = gratis"} suffix={currencySymbol()} />
                   <NumField label="Cupo máximo" value={config.maxPlayers} disabled={dis("maxPlayers")} onChange={(v) => set("maxPlayers", v)} error={!!errors.maxPlayers} helper={errors.maxPlayers ?? "Vacío = sin límite"} />
                   <TextField select label="Registro de mazo" value={config.decklist} disabled={dis("decklist")} onChange={(e) => set("decklist", e.target.value as TournamentConfig["decklist"])} helperText=" ">
                     <MenuItem value="NONE">No registrar</MenuItem>

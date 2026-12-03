@@ -7,7 +7,7 @@
 Una aplicación de escritorio **instalable (Tauri)** para administrar una tienda de cartas con **varios juegos**. Debe cubrir:
 
 1. Clientes y sus datos.
-2. **Créditos** internos de la tienda, con historial de en qué se gastan (descripción y cantidad). Los créditos no tienen equivalencia en dinero.
+2. **Créditos** internos de la tienda, con historial de en qué se gastan (descripción y cantidad). **1 crédito = 1 unidad de la moneda de la tienda** (configurable; por defecto, peso mexicano); se pueden usar para pagar ventas e inscripciones, aunque el medio de pago principal es el efectivo.
 3. **Puntos de torneo por mes**, con el top mensual de cualquier mes.
 4. **Torneos** en varios formatos: suizo fiel a las reglas oficiales, eliminación directa, doble eliminación y todos contra todos.
 5. **Una PC principal** que funciona como servidor, a la que otros dispositivos de la tienda se conectan como **clientes** por la red local.
@@ -26,7 +26,7 @@ Prioridades: fácil de instalar y administrar, interfaz vistosa y reglas configu
 | Tecnología | **Tauri 2, con la API en Rust** (axum + sqlx) |
 | Reglas | Fieles al oficial (cálculo de desempates, BYE, emparejamiento), pero **los empates siempre están permitidos**. El tiempo por ronda, el "mejor de X" y qué pasa al agotarse el tiempo los decide la tienda |
 | Empates finales | Si dos jugadores siguen igualados después de todos los desempates, **comparten lugar** (1-2-2-4), tanto en torneos como en el top mensual |
-| Créditos | Unidad interna, sin equivalencia en dinero |
+| Créditos | 1 crédito = 1 unidad de la moneda configurada (MXN por defecto). Medio de pago opcional (el principal es el efectivo) |
 | Ranking | Tabla de puntos por mes y top de cualquier mes, **general y por juego** |
 | Migración | No se migran datos de *Digimon Local App* |
 

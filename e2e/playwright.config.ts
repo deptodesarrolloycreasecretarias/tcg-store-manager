@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
-// Usa el Chromium ya descargado si existe (Bazzite); si no, el de Playwright
+// Usa PW_CHROMIUM o un Chromium de Playwright ya descargado si existe; si no, el de Playwright
 // (`pnpm --dir e2e exec playwright install chromium`).
 const localChromium = join(homedir(), ".cache/ms-playwright/chromium-1140/chrome-linux/chrome");
 const executablePath = process.env.PW_CHROMIUM ?? (existsSync(localChromium) ? localChromium : undefined);
@@ -33,8 +33,7 @@ export default defineConfig({
     {
       // API real con una BD nueva en cada corrida; también abre la red local en 7780
       // (sirve dist/, que test-all.sh o el job E2E de CI compilan antes).
-      // scripts/gg.sh usa el distrobox gg-dev en desarrollo y ejecuta directo en CI
-      // (sin distrobox o con GG_NO_DISTROBOX=1).
+      // scripts/gg.sh ejecuta directo (o dentro del distrobox gg-dev si existe).
       // E2E_API_CMD permite otro arranque (p. ej. scripts/e2e-wine.sh: el .exe de Windows en Wine);
       // recibe la carpeta de datos como primer argumento.
       command: `(pkill -f "[e]xamples.api_server"; sleep 1; true) && rm -rf "${dataDir}" && ${

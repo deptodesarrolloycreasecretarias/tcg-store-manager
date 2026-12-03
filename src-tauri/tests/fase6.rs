@@ -204,7 +204,7 @@ impl TestApp {
                 "/api/customers",
                 token,
                 json!({
-                    "name": name, "phone": "3111234567", "email": "secreto@correo.mx",
+                    "name": name, "phone": "0001234567", "email": "secreto@correo.mx",
                     "notes": "nota privada"
                 }),
             )
@@ -776,7 +776,7 @@ async fn api_publica_sin_datos_privados() {
     assert_eq!(s, StatusCode::OK, "{d}");
     let text = d.to_string();
     for private in [
-        "3111234567",
+        "0001234567",
         "secreto@correo.mx",
         "nota privada",
         "Mazo secreto",

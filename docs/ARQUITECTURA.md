@@ -9,7 +9,7 @@ GG Store/
 ├── PROPUESTA.md            Propuesta funcional
 ├── docs/ARQUITECTURA.md    Este documento
 ├── assets/logo.png         Logo original sin fondo
-├── scripts/gg.sh           Ejecuta comandos dentro del distrobox gg-dev (Rust + libs Tauri)
+├── scripts/gg.sh           Ejecuta comandos de desarrollo (directo, o en el distrobox gg-dev si existe)
 ├── src/                    Frontend React + TypeScript + MUI   (dueño: agente frontend)
 ├── src-tauri/              App Tauri + API axum + SQLite       (dueño: agente backend)
 │   ├── migrations/         Migraciones SQL (sqlx), numeradas: 0001_*.sql
@@ -17,7 +17,7 @@ GG Store/
 └── public/logo.png
 ```
 
-Compilar o ejecutar Rust **siempre** a través de `scripts/gg.sh`: el host es Bazzite (inmutable) y no tiene Rust.
+Los scripts compilan y ejecutan Rust a través de `scripts/gg.sh`: en una distro normal corre directo; en distros inmutables (Bazzite, Silverblue) puede usar un contenedor distrobox (ver README).
 
 ```
 scripts/gg.sh cargo check --manifest-path src-tauri/Cargo.toml

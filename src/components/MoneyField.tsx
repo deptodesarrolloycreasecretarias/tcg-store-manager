@@ -1,5 +1,6 @@
 import { InputAdornment, TextField, type TextFieldProps } from "@mui/material";
 import { parseAmount, parseAmountOrZero, sanitizeAmountInput } from "../utils/credits";
+import { currencySymbol } from "../utils/currency";
 
 type Props = Omit<TextFieldProps, "onChange" | "value"> & {
   value: string;
@@ -9,7 +10,7 @@ type Props = Omit<TextFieldProps, "onChange" | "value"> & {
   showError?: boolean;
 };
 
-/** Campo de dinero en efectivo ($): solo dígitos y hasta 2 decimales. */
+/** Campo de dinero en la moneda de la tienda: solo dígitos y hasta 2 decimales. */
 export function MoneyField({ value, onChange, allowZero, showError, helperText, slotProps, ...rest }: Props) {
   const parsed = allowZero ? parseAmountOrZero(value) : parseAmount(value);
   const invalid = value !== "" && parsed === null;
@@ -24,7 +25,7 @@ export function MoneyField({ value, onChange, allowZero, showError, helperText, 
         ...slotProps,
         htmlInput: { inputMode: "decimal", autoComplete: "off", ...((slotProps?.htmlInput as object) ?? {}) },
         input: {
-          startAdornment: <InputAdornment position="start">$</InputAdornment>,
+          startAdornment: <InputAdornment position="start">{currencySymbol()}</InputAdornment>,
           ...((slotProps?.input as object) ?? {}),
         },
       }}

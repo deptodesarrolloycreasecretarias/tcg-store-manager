@@ -204,7 +204,7 @@ async fn customers_crud_and_search() {
             json!({
                 "name": "  José Pérez ",
                 "nickname": "Pepe",
-                "phone": "311-555-1234",
+                "phone": "000-555-1234",
                 "email": "jose@example.com",
                 "birthday": "1995-03-07",
                 "notes": "Juega Digimon",
@@ -216,7 +216,7 @@ async fn customers_crud_and_search() {
     let jose = c["id"].as_i64().unwrap();
     assert_eq!(c["name"], "José Pérez");
     assert_eq!(c["nickname"], "Pepe");
-    assert_eq!(c["phone"], "311-555-1234");
+    assert_eq!(c["phone"], "000-555-1234");
     assert_eq!(c["active"], true);
     assert_eq!(c["balance"], 0);
     assert_eq!(c["hasPhoto"], false);
@@ -232,7 +232,7 @@ async fn customers_crud_and_search() {
 
     app.customer(
         &staff,
-        json!({ "name": "Ana Martínez", "phone": "(311) 222 9999" }),
+        json!({ "name": "Ana Martínez", "phone": "(000) 222 9999" }),
     )
     .await;
     app.customer(&staff, json!({ "name": "Ñoño Zúñiga", "nickname": "Ñoño" }))
@@ -275,11 +275,11 @@ async fn customers_crud_and_search() {
         ("jose", vec!["José Pérez"]),
         ("JOSÉ", vec!["José Pérez"]),
         ("perez jose", vec!["José Pérez"]),
-        ("3115551234", vec!["José Pérez"]),
-        ("311-555-1234", vec!["José Pérez"]),
+        ("0005551234", vec!["José Pérez"]),
+        ("000-555-1234", vec!["José Pérez"]),
         ("555", vec!["José Pérez"]),
         ("2229999", vec!["Ana Martínez"]),
-        ("311", vec!["Ana Martínez", "José Pérez"]),
+        ("000", vec!["Ana Martínez", "José Pérez"]),
         ("pepe", vec!["José Pérez"]),
         ("bnid-abc", vec!["José Pérez"]),
         ("martinez", vec!["Ana Martínez"]),
@@ -324,7 +324,7 @@ async fn customers_crud_and_search() {
             json!({
                 "nickname": null,
                 "email": null,
-                "phone": "3110000000",
+                "phone": "0000000000",
                 "officialIds": [{ "gameId": 2, "officialId": "POKE-9" }]
             }),
         )
@@ -340,7 +340,7 @@ async fn customers_crud_and_search() {
     assert_eq!(page["total"], 0);
     let (_, page) = app.get(&search("poke-9"), &staff).await;
     assert_eq!(page["total"], 1);
-    let (_, page) = app.get(&search("311000"), &staff).await;
+    let (_, page) = app.get(&search("000000"), &staff).await;
     assert_eq!(page["total"], 1);
     // El apodo liberado se puede reutilizar.
     app.customer(&staff, json!({ "name": "Pedro", "nickname": "Pepe" }))

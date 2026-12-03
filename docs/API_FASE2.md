@@ -8,7 +8,7 @@ Este documento amplía [ARQUITECTURA.md](ARQUITECTURA.md). Se mantienen todas su
 - En la API son `number` con **máximo 2 decimales** (p. ej. `150`, `12.5`).
 - En la BD se guardan como **INTEGER en centésimos** (`cantidad_c`) para no tener errores de redondeo: 12.5 → 1250.
 - El backend rechaza más de 2 decimales con 422 `VALIDATION`.
-- Los créditos no tienen equivalencia en dinero. El frontend los muestra como "150 cr" o "12.5 cr", sin símbolo de moneda.
+- 1 crédito = 1 unidad de la moneda de la tienda (`currency` en la configuración, MXN por defecto; fase 8). El frontend muestra los saldos de créditos como "150 cr" y el dinero en efectivo como "$150".
 
 ### Zona horaria de los filtros
 Los parámetros `from` y `to` son fechas locales `YYYY-MM-DD`, ambas inclusivas. Se interpretan en la **zona horaria de la PC principal** (`chrono::Local`) y se convierten a rangos UTC.

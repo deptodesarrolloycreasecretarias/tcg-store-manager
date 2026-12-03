@@ -8,10 +8,11 @@ Si junto al ejecutable existe una carpeta `datos` (o un archivo `portable.txt`),
 Diferencias con el instalador: no instala WebView2 (viene en Windows 10/11 actualizados), no crea accesos directos y no se actualiza sola.
 
 ## Generarla desde Linux
-Una vez, en el contenedor de desarrollo:
+Los releases oficiales generan el zip portable en GitHub (ver [RELEASES.md](RELEASES.md)). Para generarlo localmente desde Linux, una vez:
 ```bash
-distrobox enter gg-dev -- sudo dnf install -y mingw64-gcc mingw64-winpthreads-static
-scripts/gg.sh rustup target add x86_64-pc-windows-gnu
+# Fedora (en Debian/Ubuntu: sudo apt install gcc-mingw-w64-x86-64)
+sudo dnf install -y mingw64-gcc mingw64-winpthreads-static
+rustup target add x86_64-pc-windows-gnu
 ```
 Luego:
 ```bash

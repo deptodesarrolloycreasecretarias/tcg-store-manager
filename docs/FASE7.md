@@ -53,7 +53,7 @@ type Attendance = {
   - Frontend: en **Configuración → Acerca de**, "Buscar actualizaciones"; al abrir la app (ADMIN, ventana local) se busca en segundo plano y se avisa. Antes de instalar se crea un **respaldo automático**; luego se instala y reinicia. Si el plugin no está disponible, se muestra "Las actualizaciones automáticas no están configuradas en esta versión".
   - Workflow: `tauri-action` crea el borrador del release con instaladores, `.sig` y `latest.json` (`includeUpdaterJson`).
 - **CI con E2E:** `scripts/gg.sh` ejecuta directo si no hay `distrobox` (o `GG_NO_DISTROBOX=1`); `ci.yml` agrega un job E2E en Ubuntu (Playwright con su Chromium).
-- **Documentación:** `docs/INSTALADOR_WINDOWS.md` (activar el actualizador paso a paso), `docs/PRUEBAS_WINDOWS.md` (lista de verificación en una PC real, incluida la red con celulares) y `docs/MANUAL.md` (manual de uso para la tienda, en lenguaje sencillo). README al día.
+- **Documentación:** `docs/RELEASES.md` (activar el actualizador paso a paso), `docs/PRUEBAS_WINDOWS.md` (lista de verificación en una PC real, incluida la red con celulares) y `docs/MANUAL.md` (manual de uso para la tienda, en lenguaje sencillo). README al día.
 
 ## D. Revisión general
 Tras A–C, una revisión de código completa (correctitud y seguridad) y la batería `scripts/test-all.sh` con un E2E nuevo `e2e/tests/06-fase7.spec.ts`.

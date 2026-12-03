@@ -26,6 +26,8 @@ export type PublicSettings = {
   storeName: string;
   /** Ciudad (opcional) para las imágenes exportadas. */
   storeCity?: string;
+  /** Moneda ISO 4217 (MXN por defecto). 1 crédito = 1 unidad. */
+  currency?: string;
   primaryColor: string;
   secondaryColor: string;
   allowNegativeBalance?: boolean;
@@ -36,6 +38,7 @@ export type PublicSettings = {
 export type Settings = {
   storeName: string;
   storeCity?: string;
+  currency?: string;
   primaryColor: string;
   secondaryColor: string;
   backupDir: string | null;

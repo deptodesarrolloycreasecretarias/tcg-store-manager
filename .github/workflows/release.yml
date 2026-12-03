@@ -1,0 +1,237 @@
+name: Release (Windows y Linux)
+
+# - Manual (Actions → Run workflow): compila todo y lo deja como artefactos de
+#   la corrida, sin crear release.
+# - Tag v* (p. ej. v1.0.0): además crea un BORRADOR de release con:
+#     Windows: instalador NSIS (.exe, recomendado), MSI y zip portable.
+#     Linux:   .deb (Debian/Ubuntu), .rpm (Fedora/openSUSE) y AppImage (portable).
+#   Con el actualizador configurado, también los .sig y latest.json
+#   (Windows: NSIS; Linux: AppImage).
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # En los tags: verifica la versión y crea UN borrador de release al que suben
+  # las dos plataformas (si cada una lo creara, podrían quedar dos borradores).
+  create-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.create.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar la versión y crear el borrador
+        id: create
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: |
+            **Windows:** `…_x64-setup.exe` (instalador recomendado), `.msi`, o el zip **portable** (sin instalar).
+            **Linux:** `.deb` (Debian/Ubuntu/Mint), `.rpm` (Fedora/openSUSE) o la **AppImage** (portable: dale permiso de ejecución y ábrela).
+
+            Escribe aquí las novedades antes de publicar: es el texto que verá la tienda al actualizar.
+        run: |
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::El tag $GITHUB_REF_NAME no coincide con la versión v$version de Tauri."
+            exit 1
+          fi
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$GITHUB_REF_NAME" \
+            -f name="TCG Store Manager $GITHUB_REF_NAME" -f body="$BODY" -F draft=true --jq .id)
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: create-release
+    # También corre en las ejecuciones manuales (create-release se omite).
+    if: ${{ !failure() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+            bundles: nsis,msi
+          # 22.04: la AppImage y el .deb funcionan en distros con glibc igual o más nueva.
+          - platform: linux
+            os: ubuntu-22.04
+            bundles: deb,rpm,appimage
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # tauri-action crea el borrador del release en los tags
+    env:
+      SIGN_WINDOWS: ${{ matrix.platform == 'windows' && secrets.WINDOWS_CERTIFICATE != '' && secrets.WINDOWS_CERTIFICATE_PASSWORD != '' }}
+      # Actualizador: variable de repositorio con la clave pública + secret con la privada.
+      UPDATER_ENABLED: ${{ vars.TAURI_UPDATER_PUBKEY != '' && secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+      IS_RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+      RELEASE_ID: ${{ needs.create-release.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependencias de Tauri (Linux)
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev \
+            libxdo-dev build-essential libssl-dev pkg-config rpm
+
+      # La versión de pnpm sale de "packageManager" en package.json.
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.platform }}
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Leer la versión
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Probar Rust en ${{ matrix.platform }}
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Revisar tipos
+        run: pnpm exec tsc --noEmit
+
+      - name: Importar certificado de firma de Windows (opcional)
+        id: signing
+        if: env.SIGN_WINDOWS == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'tcg-store-manager-signing.pfx'
+          $base64 = $env:WINDOWS_CERTIFICATE -replace '\s', ''
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($base64))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation Cert:\CurrentUser\My -Password $password |
+            Where-Object { $_.HasPrivateKey } | Select-Object -First 1
+          Remove-Item $pfxPath
+          if (-not $cert) { throw 'El PFX no contiene un certificado con clave privada.' }
+          "thumbprint=$($cert.Thumbprint)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      # Un solo JSON para `tauri build --config` con lo opcional: firma de Windows
+      # y/o actualizador (clave pública, endpoint y artefactos firmados). Sin
+      # ninguno de los dos, se compila con tauri.conf.json tal cual.
+      - name: Preparar configuración del build
+        id: config
+        shell: pwsh
+        env:
+          THUMBPRINT: ${{ steps.signing.outputs.thumbprint }}
+          UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+          UPDATER_ENDPOINT: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+        run: |
+          $config = @{}
+          if ($env:THUMBPRINT) {
+            $config.bundle = @{ windows = @{
+              certificateThumbprint = $env:THUMBPRINT
+              digestAlgorithm = 'sha256'
+              timestampUrl = 'http://timestamp.digicert.com'
+            } }
+            Write-Host 'Firma de código de Windows: activada'
+          }
+          if ($env:UPDATER_ENABLED -eq 'true') {
+            if (-not $config.bundle) { $config.bundle = @{} }
+            $config.bundle.createUpdaterArtifacts = $true
+            $config.plugins = @{ updater = @{
+              pubkey = $env:UPDATER_PUBKEY.Trim()
+              endpoints = @($env:UPDATER_ENDPOINT)
+              windows = @{ installMode = 'passive' }
+            } }
+            Write-Host "Actualizador: activado ($env:UPDATER_ENDPOINT)"
+          } else {
+            Write-Host 'Actualizador: sin TAURI_UPDATER_PUBKEY / TAURI_SIGNING_PRIVATE_KEY (desactivado)'
+          }
+          if ($config.Count -gt 0) {
+            $configPath = Join-Path $env:RUNNER_TEMP 'tcg-store-manager-build.json'
+            $config | ConvertTo-Json -Depth 8 | Set-Content -Path $configPath -Encoding utf8
+            "config_arg=--config `"$configPath`"" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+
+      # En los tags sube los paquetes, .sig y latest.json al borrador creado arriba
+      # (los dos sistemas se combinan en el mismo latest.json). Sin releaseId solo compila.
+      - name: Compilar paquetes (${{ matrix.bundles }})
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Clave del actualizador (distinta del certificado PFX de Windows).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          args: --bundles ${{ matrix.bundles }} ${{ steps.config.outputs.config_arg }}
+          releaseId: ${{ env.RELEASE_ID }}
+          includeUpdaterJson: ${{ env.UPDATER_ENABLED == 'true' }}
+          # En Windows la instalación normal es el .exe (NSIS, por usuario).
+          updaterJsonPreferNsis: true
+
+      # Portable de Windows: el .exe con una carpeta `datos` al lado (modo portable).
+      # Con MSVC el cargador de WebView2 va dentro del .exe.
+      - name: Armar zip portable (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $name = "TCG-Store-Manager-$env:VERSION-portable-win64"
+          $dir = Join-Path 'portable-output' $name
+          New-Item -ItemType Directory -Path (Join-Path $dir 'datos') -Force | Out-Null
+          Copy-Item src-tauri/target/release/tcg-store-manager.exe (Join-Path $dir 'TCG Store Manager.exe')
+          if (Test-Path src-tauri/target/release/WebView2Loader.dll) { Copy-Item src-tauri/target/release/WebView2Loader.dll $dir }
+          (Get-Content docs/LEEME_PORTABLE.txt -Raw) -replace "`r?`n", "`r`n" | Set-Content (Join-Path $dir 'LEEME.txt') -NoNewline -Encoding utf8
+          # Zip no guarda carpetas vacías en todas las herramientas: un archivo deja `datos` presente.
+          Set-Content (Join-Path $dir 'datos/NO-BORRAR.txt') 'Aquí se guardan la base de datos y los respaldos (modo portable).' -Encoding utf8
+          Compress-Archive -Path $dir -DestinationPath "portable-output/$name.zip"
+
+      - name: Subir zip portable al release (Windows)
+        if: matrix.platform == 'windows' && env.IS_RELEASE == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $zip = Get-ChildItem portable-output/*.zip | Select-Object -First 1
+          gh api --method POST -H "Content-Type: application/zip" `
+            "https://uploads.github.com/repos/$env:GITHUB_REPOSITORY/releases/$env:RELEASE_ID/assets?name=$($zip.Name)" `
+            --input $zip.FullName --jq .browser_download_url
+
+      - name: Reunir paquetes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist-output -Force | Out-Null
+          $bundle = 'src-tauri/target/release/bundle'
+          foreach ($pattern in 'nsis/*.exe', 'msi/*.msi', 'deb/*.deb', 'rpm/*.rpm', 'appimage/*.AppImage', '*/*.sig') {
+            Get-ChildItem (Join-Path $bundle $pattern) -ErrorAction SilentlyContinue | Copy-Item -Destination dist-output/
+          }
+          Get-ChildItem portable-output/*.zip -ErrorAction SilentlyContinue | Copy-Item -Destination dist-output/
+          Get-ChildItem dist-output | Format-Table Name, Length
+
+      - name: Guardar paquetes como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: tcg-store-manager-${{ matrix.platform }}
+          path: dist-output/*
+          if-no-files-found: error

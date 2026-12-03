@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, qk } from "../api/endpoints";
 import type { PublicSettings } from "../api/types";
 import { BRAND, createAppTheme } from "./theme";
+import { setCurrency } from "../utils/currency";
 
 type ColorPreview = { primaryColor: string; secondaryColor: string } | null;
 
@@ -11,6 +12,8 @@ type BrandCtx = {
   storeName: string;
   /** Ciudad de la tienda ("" si no se configuró). */
   storeCity: string;
+  /** Código ISO de la moneda de la tienda. */
+  currency: string;
   primaryColor: string;
   secondaryColor: string;
   /** Logo subido por la tienda (object URL) o null para usar el genérico. */
@@ -43,6 +46,9 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const storeName = base.storeName || DEFAULTS.storeName;
   const logoVersion = base.logoVersion ?? null;
   const storeCity = base.storeCity ?? "";
+  const currency = base.currency ?? "MXN";
+  // Antes de pintar a los hijos: formatMoney usa la moneda configurada.
+  setCurrency(currency);
 
   // El logo se descarga como Blob (no como <img src> a otro origen) para que las
   // exportaciones a PNG no queden "contaminadas" por CORS.
@@ -78,8 +84,8 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   }, [storeName, theme]);
 
   const value = useMemo(
-    () => ({ storeName, storeCity, primaryColor, secondaryColor, logoUrl, logoVersion, setPreview }),
-    [storeName, storeCity, primaryColor, secondaryColor, logoUrl, logoVersion],
+    () => ({ storeName, storeCity, currency, primaryColor, secondaryColor, logoUrl, logoVersion, setPreview }),
+    [storeName, storeCity, currency, primaryColor, secondaryColor, logoUrl, logoVersion],
   );
 
   return (

@@ -50,9 +50,14 @@ test.describe.serial("Fase 4: torneos", () => {
     await ensurePlayers(request, token);
     await loginUI(page, STAFF);
     await page.goto("/#/torneos");
+    // Esperar a cada pantalla: en máquinas lentas (CI) el clic podía llegar antes del cambio de ruta.
+    await expect(page.getByRole("heading", { level: 1, name: "Torneos", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Nuevo torneo" }).first().click();
+    await expect(page).toHaveURL(/#\/torneos\/nuevo/);
+    const nameField = page.getByLabel("Nombre", { exact: true });
+    await expect(nameField).toBeVisible();
     await page.getByText("Digimon", { exact: true }).first().click();
-    await page.getByLabel("Nombre", { exact: true }).fill("Digimon semanal E2E");
+    await nameField.fill("Digimon semanal E2E");
     await page.getByLabel("Costo de inscripción").fill("10");
     await page.getByRole("button", { name: "Crear torneo" }).click();
     await expect(page).toHaveURL(/#\/torneos\/\d+/);

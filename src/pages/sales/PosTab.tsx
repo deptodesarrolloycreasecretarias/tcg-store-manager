@@ -62,6 +62,7 @@ import { Kbd } from "../../components/GlobalSearch";
 import { MoneyField } from "../../components/MoneyField";
 import { useToast } from "../../components/Toast";
 import { isEditable, useBarcodeScanner } from "../../hooks/useBarcodeScanner";
+import { currency } from "../../utils/currency";
 import { formatCredits, formatMoney, fromCents, newRequestId, parseAmount, parseAmountOrZero, toCents } from "../../utils/credits";
 import { normalizeSearch } from "../../utils/format";
 import { ProductDialog } from "../inventory/ProductsTab";
@@ -86,7 +87,6 @@ type PayMode = "credits" | "mixed" | "cash";
 /** Alto disponible bajo la barra superior y las pestañas, para que todo quepa sin scroll. */
 const POS_HEIGHT = { xs: "calc(100vh - 68px - 48px - 16px - 48px)", xl: "calc(100vh - 68px - 48px - 16px - 64px)" };
 const MONEY_FONT = '"Oxanium", sans-serif';
-const QUICK_CASH = [50, 100, 200, 500];
 const FREQ_KEY = "gg.pos.frecuentes";
 const FREE_CATS_KEY = "gg.pos.categorias-libres";
 
@@ -665,8 +665,8 @@ export function PosTab() {
                     </Box>
                   </Stack>
                   <Stack direction="row" spacing={0.75} sx={{ mt: 1 }}>
-                    {QUICK_CASH.map((v) => (
-                      <QuickCash key={v} label={`$${v}`} selected={receivedC === toCents(v)} disabled={toCents(v) < cashC} onClick={() => setReceived(String(v))} />
+                    {currency().quick.map((v) => (
+                      <QuickCash key={v} label={formatMoney(v)} selected={receivedC === toCents(v)} disabled={toCents(v) < cashC} onClick={() => setReceived(String(v))} />
                     ))}
                     <QuickCash label="Exacto" selected={receivedC === cashC} onClick={() => setReceived(String(fromCents(cashC)))} />
                   </Stack>

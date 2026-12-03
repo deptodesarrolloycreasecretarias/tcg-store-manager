@@ -2,7 +2,7 @@
 
 Mismas convenciones que las fases anteriores (ver [ARQUITECTURA.md](ARQUITECTURA.md) y [API_FASE2.md](API_FASE2.md)): JSON camelCase, errores `{error:{code,message}}` en español, importes con ≤ 2 decimales en la API y en centésimos (`*_c INTEGER`) en la BD, fechas ISO UTC, filtros `from`/`to` en fecha local.
 
-**Dinero:** 1 crédito = $1. El efectivo es el medio de pago principal; los créditos de tienda (saldo del cliente, fase 2) son un medio de pago opcional. Los puntos de ranking no son dinero y no intervienen.
+**Dinero:** 1 crédito = 1 unidad de la moneda de la tienda (`currency` en Configuración → Tienda; MXN por defecto). El efectivo es el medio de pago principal; los créditos de tienda (saldo del cliente, fase 2) son un medio de pago opcional. Los puntos de ranking no son dinero y no intervienen.
 
 Decisiones del dueño:
 - "Pagar con puntos" = pagar con **créditos de tienda**.

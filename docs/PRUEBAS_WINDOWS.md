@@ -6,7 +6,7 @@ Lista de verificación para antes de entregar una versión a la tienda. Hazla en
 
 - Una PC con Windows conectada al Wi-Fi o al cable de la tienda (o una red parecida).
 - Al menos un celular conectado al **mismo Wi-Fi** y, si la hay, la TV o una laptop con navegador.
-- Los instaladores de la versión a probar (artefacto de **Actions** o borrador del release; ver [INSTALADOR_WINDOWS.md](INSTALADOR_WINDOWS.md)).
+- Los instaladores de la versión a probar (artefacto de **Actions** o borrador del release; ver [RELEASES.md](RELEASES.md)).
 - Para la prueba de actualización: un release publicado de **1.0.0 con el actualizador activado** y una versión de prueba posterior (por ejemplo `1.0.1`).
 
 ## 1. Instalación
