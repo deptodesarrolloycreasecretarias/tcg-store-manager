@@ -2,6 +2,7 @@
 //! `crate::engine`. Contrato en `docs/API_FASE4.md`.
 //!
 //! - `config`: `TournamentConfig`, valores por defecto y validación.
+//! - `fixups`: recálculos de torneos terminados pedidos por una migración.
 //! - `repo`: carga del estado completo y traducción BD ↔ motor.
 //! - `service`: cada mutación (se ejecuta dentro de una transacción
 //!   `BEGIN IMMEDIATE` abierta por la ruta: leer → motor → escribir).
@@ -9,6 +10,7 @@
 //! - `view`: respuestas de la API (`TournamentDetail`, `actions`, temporizador).
 
 pub mod config;
+pub mod fixups;
 pub mod repo;
 pub mod reports;
 pub mod service;

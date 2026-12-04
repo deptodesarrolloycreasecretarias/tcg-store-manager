@@ -1603,3 +1603,103 @@ async fn ranking_stats_customer_history_and_dashboard() {
     assert_eq!(reg_of_customer(&d1, c[0])["rankingPoints"], 13);
     let _ = NaiveDate::from_ymd_opt(2026, 1, 1);
 }
+
+// ---------------------------------------------------------------------------
+// Desempate directo (Bandai) y recálculo de torneos terminados
+// ---------------------------------------------------------------------------
+
+#[tokio::test]
+async fn bandai_cuatro_jugadores_directo_y_recalculo() {
+    let app = TestApp::new().await;
+    let (_admin, staff) = app.setup().await;
+    let t = app
+        .tournament(&staff, DIGIMON, json!({ "rounds": 3, "bestOf": 3 }))
+        .await;
+    let d = app.detail(&staff, t).await;
+    assert_eq!(
+        d["tournament"]["config"]["tiebreak"]["order"],
+        json!(["OMW", "OOMW", "HEAD_TO_HEAD"])
+    );
+    let (regs, _) = app.register_many(&staff, t, 4).await;
+    let (a, b, c, dd) = (regs[0], regs[1], regs[2], regs[3]);
+    // Todos contra todos en 3 rondas: A 2-1, B 2-1 (le ganó a A), C 1-2 (le
+    // ganó a D), D 1-2.
+    let wins = [(a, c), (a, dd), (b, a), (b, c), (dd, b), (c, dd)];
+    let decide = move |p1: i64, p2: i64| {
+        if wins.contains(&(p1, p2)) {
+            "P1_WIN"
+        } else {
+            assert!(wins.contains(&(p2, p1)), "pareo inesperado {p1} vs {p2}");
+            "P2_WIN"
+        }
+    };
+    app.start(&staff, t, json!({})).await;
+    for r in 1..=3 {
+        app.play_pending(&staff, t, decide).await;
+        if r < 3 {
+            app.next_round(&staff, t).await;
+        }
+    }
+    let positions = |d: &Value| -> Vec<(i64, i64)> {
+        [b, a, c, dd]
+            .iter()
+            .map(|&id| {
+                let r = d["registrations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|r| r["id"] == id)
+                    .unwrap();
+                (id, r["finalPosition"].as_i64().unwrap())
+            })
+            .collect()
+    };
+    let d = app.finish(&staff, t).await;
+    assert_eq!(positions(&d), vec![(b, 1), (a, 2), (c, 3), (dd, 4)]);
+    // Ranking: 1 + victorias + lugar (10, 7, 5, 5).
+    let pts = ranking_points(&d);
+    assert_eq!(pts[&b], Some(1300));
+    assert_eq!(pts[&a], Some(1000));
+    assert_eq!(pts[&c], Some(700));
+    assert_eq!(pts[&dd], Some(700));
+
+    // Torneo terminado con la versión anterior: desempate sin "Directo",
+    // posiciones compartidas 1, 1, 3, 3 y puntos de ranking de esas posiciones.
+    let id = t.to_string();
+    app.sql(
+        "UPDATE torneos SET config = json_set(config, '$.tiebreak.order', json('[\"OMW\",\"OOMW\"]')) WHERE id = ?",
+        &[&id],
+    )
+    .await;
+    app.sql(
+        "UPDATE inscripciones SET posicion_final = CASE WHEN id IN (?, ?) THEN 1 ELSE 3 END WHERE torneo_id = ?",
+        &[&a.to_string(), &b.to_string(), &id],
+    )
+    .await;
+    app.sql(
+        "UPDATE puntos_ranking SET puntos_c = puntos_c + 300 WHERE torneo_id = ? AND concepto = 'POSICION' AND puntos_c = 700",
+        &[&id],
+    )
+    .await;
+    // Lo que hace la migración 0009 al actualizar.
+    let pool = app.state.db.pool().await;
+    let migration = include_str!("../migrations/0009_desempate_directo_bandai.sql");
+    let dml = &migration[migration.find("INSERT INTO torneos_recalcular").unwrap()..];
+    sqlx::raw_sql(dml).execute(&pool).await.unwrap();
+    tcg_store_manager_lib::tournaments::fixups::run_pending(&pool).await;
+
+    let d = app.detail(&staff, t).await;
+    assert_eq!(
+        d["tournament"]["config"]["tiebreak"]["order"],
+        json!(["OMW", "OOMW", "HEAD_TO_HEAD"])
+    );
+    assert_eq!(positions(&d), vec![(b, 1), (a, 2), (c, 3), (dd, 4)]);
+    let pts = ranking_points(&d);
+    assert_eq!(pts[&b], Some(1300));
+    assert_eq!(pts[&a], Some(1000));
+    let pending: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM torneos_recalcular")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(pending, 0);
+}

@@ -219,8 +219,11 @@ impl TiebreakConfig {
     pub fn preset(p: TiebreakPreset) -> Self {
         use Tiebreaker::*;
         match p {
+            // El enfrentamiento directo al final es decisión de la app: Bandai
+            // no define qué hacer tras OOMW% y, con 4 jugadores y 3 rondas,
+            // los dos 2-1 (y los dos 1-2) siempre empatan en todo lo demás.
             TiebreakPreset::Bandai => Self {
-                order: vec![Omw, Oomw],
+                order: vec![Omw, Oomw, HeadToHead],
                 mw_mode: MwMode::MatchPoints,
                 mw_floor: Some(0.33),
                 mw_cap: Some(1.0),

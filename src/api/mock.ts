@@ -159,7 +159,7 @@ async function handle(method: string, url: URL, headers: Headers, body: any, raw
 
   // --- Sistema
   if (method === "GET" && path === "/api/health")
-    return json(200, { status: "ok", version: "1.0.0", dbPath: "C:\\Users\\GG\\AppData\\Roaming\\com.tcgstoremanager.app\\tcg-store-manager.db" });
+    return json(200, { status: "ok", version: "1.0.1", dbPath: "C:\\Users\\GG\\AppData\\Roaming\\com.tcgstoremanager.app\\tcg-store-manager.db" });
   if (method === "GET" && path === "/api/setup/status") return json(200, { needsSetup: db.users.length === 0 });
   if (method === "POST" && path === "/api/setup") {
     if (db.users.length > 0) return err(409, "CONFLICT", "La tienda ya está configurada");

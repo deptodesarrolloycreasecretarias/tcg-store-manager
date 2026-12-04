@@ -48,8 +48,8 @@ export const BACKUP_KIND_LABEL: Record<BackupKind, string> = {
 };
 
 export const PRESET_LABEL: Record<TiebreakerPreset, { name: string; detail: string }> = {
-  BANDAI: { name: "Bandai", detail: "Puntos · OMW% · OOMW%" },
-  POKEMON: { name: "Pokémon (Play! Pokémon)", detail: "Puntos · OMW% · OOMW%" },
+  BANDAI: { name: "Bandai", detail: "Puntos · OMW% · OOMW% · Directo" },
+  POKEMON: { name: "Pokémon (Play! Pokémon)", detail: "Puntos · OMW% · OOMW% · Directo" },
   KONAMI: { name: "Konami", detail: "Puntos · OMW · OOMW (sin piso)" },
   MAGIC: { name: "Magic (Wizards)", detail: "Puntos · OMW% · GW% · OGW%" },
   CUSTOM: { name: "Personalizado", detail: "Reglas definidas por la tienda" },

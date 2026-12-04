@@ -12,6 +12,8 @@
 //!   porcentual y suma de cuadrados de las rondas perdidas).
 //! - **Bandai** = reglas de torneo Bandai (Digimon CS 25-26): puntos → OMW% →
 //!   OOMW%; el piso de 33 % no lo define Bandai y se usa el estándar del MTR.
+//!   La app agrega el enfrentamiento directo al final (solo si todos los
+//!   empatados jugaron entre sí).
 //!
 //! Todo lo que no es una regla oficial y decide la app (posiciones compartidas,
 //! orden por nombre dentro de un empate total) está marcado como tal.

@@ -13,7 +13,7 @@ App de escritorio para administrar una **tienda de juegos de cartas coleccionabl
 
 Cada tienda configura su nombre, ciudad, colores y logo. La interfaz está en español (México).
 
-**Estado: versión 1.0.0.**
+**Estado: versión 1.0.1.**
 
 - Manual de uso para la tienda: [docs/MANUAL.md](docs/MANUAL.md)
 - Instaladores y portables de Windows y Linux, releases y actualizador: [docs/RELEASES.md](docs/RELEASES.md)

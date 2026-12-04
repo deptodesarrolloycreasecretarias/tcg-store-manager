@@ -297,7 +297,7 @@ export function prizeTotal(prizes: { from: number; to: number; credits: number }
 /** Presets de desempate (mismos valores que engine::TiebreakConfig::preset). */
 export function presetTiebreak(p: import("../api/tournaments").TiebreakPresetName, floor?: number | null, cap?: number | null): import("../api/tournaments").TiebreakConfig {
   const base = {
-    BANDAI: { order: ["OMW", "OOMW"], mwMode: "MATCH_POINTS", mwFloor: 0.33, mwCap: 1, droppedMwCap: null, roundToTenthPercent: false, headToHead: "ALL_PLAYED_EACH_OTHER" },
+    BANDAI: { order: ["OMW", "OOMW", "HEAD_TO_HEAD"], mwMode: "MATCH_POINTS", mwFloor: 0.33, mwCap: 1, droppedMwCap: null, roundToTenthPercent: false, headToHead: "ALL_PLAYED_EACH_OTHER" },
     POKEMON: { order: ["OMW", "OOMW", "HEAD_TO_HEAD"], mwMode: "POKEMON_WINS", mwFloor: 0.25, mwCap: 1, droppedMwCap: 0.75, roundToTenthPercent: false, headToHead: "EXACTLY_TWO" },
     KONAMI: { order: ["OMW", "OOMW", "LOSS_ROUND_SQUARES"], mwMode: "MATCH_POINTS", mwFloor: null, mwCap: null, droppedMwCap: null, roundToTenthPercent: true, headToHead: "ALL_PLAYED_EACH_OTHER" },
     MAGIC: { order: ["OMW", "GW", "OGW"], mwMode: "MATCH_POINTS", mwFloor: 0.33, mwCap: 1, droppedMwCap: null, roundToTenthPercent: false, headToHead: "ALL_PLAYED_EACH_OTHER" },

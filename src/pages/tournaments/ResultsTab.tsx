@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, Box, Button, Card, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, alpha } from "@mui/material";
+import { Alert, Box, Button, Card, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography, alpha } from "@mui/material";
 import ImageRounded from "@mui/icons-material/ImageRounded";
 import EmojiEventsRounded from "@mui/icons-material/EmojiEventsRounded";
 import LeaderboardRounded from "@mui/icons-material/LeaderboardRounded";
@@ -133,7 +133,13 @@ export function ResultsTab({ d }: { d: TournamentDetail }) {
                 {t.config.decklist !== "NONE" && <TableCell>Mazo</TableCell>}
                 <TableCell align="right">V-D-E</TableCell>
                 <TableCell align="right">Premio</TableCell>
-                {showPoints && <TableCell align="right">Pts. ranking</TableCell>}
+                {showPoints && (
+                  <TableCell align="right">
+                    <Tooltip title="Puntos para el ranking mensual: participación + victorias + lugar final (según la tabla de puntos). No son los puntos de las partidas.">
+                      <span>Pts. ranking</span>
+                    </Tooltip>
+                  </TableCell>
+                )}
               </TableRow>
             </TableHead>
             <TableBody>

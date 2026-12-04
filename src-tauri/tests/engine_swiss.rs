@@ -484,6 +484,32 @@ fn bandai_oomw_desempata() {
     assert!(row(&s, b).rank < row(&s, c).rank);
 }
 
+#[test]
+fn bandai_directo_separa_4_jugadores_3_rondas() {
+    // Caso real: 4 jugadores, 3 rondas, récords 2-1, 2-1, 1-2, 1-2. Puntos,
+    // OMW% y OOMW% empatan por simetría; el enfrentamiento directo los separa.
+    let (a, b, c, d) = (1, 2, 3, 4);
+    let mut t = Tb::new(&[(a, "Ana"), (b, "Beto"), (c, "Caro"), (d, "Dan")]);
+    t.win(1, b, a); // Beto le gana a Ana
+    t.win(1, d, c); // Dan le gana a Caro
+    t.win(2, a, c);
+    t.win(2, b, d);
+    t.win(3, a, d);
+    t.win(3, c, b);
+    let s = t.standings(&preset(TiebreakPreset::Bandai));
+    assert_eq!(row(&s, a).points, 6);
+    assert_eq!(row(&s, b).points, 6);
+    assert_approx!(row(&s, a).omw, row(&s, b).omw);
+    assert_approx!(row(&s, a).oomw, row(&s, b).oomw);
+    assert_eq!(
+        s.rows
+            .iter()
+            .map(|r| (r.player_id, r.rank))
+            .collect::<Vec<_>>(),
+        vec![(b, 1), (a, 2), (d, 3), (c, 4)]
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Posiciones compartidas y enfrentamiento directo
 // ---------------------------------------------------------------------------

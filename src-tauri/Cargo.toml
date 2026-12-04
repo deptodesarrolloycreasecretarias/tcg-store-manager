@@ -1,6 +1,6 @@
 [package]
 name = "tcg-store-manager"
-version = "1.0.0"
+version = "1.0.1"
 description = "TCG Store Manager - administración de tienda y torneos"
 authors = ["elery2711"]
 license = "GPL-3.0-only"

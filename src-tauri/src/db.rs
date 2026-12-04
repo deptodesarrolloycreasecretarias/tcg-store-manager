@@ -137,6 +137,7 @@ async fn open_pool(path: &Path) -> anyhow::Result<SqlitePool> {
         .await
         .with_context(|| format!("abriendo {}", path.display()))?;
     MIGRATOR.run(&pool).await.context("aplicando migraciones")?;
+    crate::tournaments::fixups::run_pending(&pool).await;
     Ok(pool)
 }
 

@@ -167,7 +167,7 @@ Validadas con las reglas oficiales de Bandai (Digimon CS 25-26 World Final) y la
 
 | Juego | Puntos oficiales | Orden de desempate | Piso / tope del MW% | BYE |
 |---|---|---|---|---|
-| **Digimon** (Bandai) | V 3 · D 0 | Puntos → OMW% → OOMW% | 33% (el documento de Bandai no lo define: se usa el estándar) | Cuenta como victoria; no cuenta en los desempates |
+| **Digimon** (Bandai) | V 3 · D 0 | Puntos → OMW% → OOMW% → enfrentamiento directo (lo agrega la app en lugar del sorteo oficial; solo si todos los empatados jugaron entre sí) | 33% (el documento de Bandai no lo define: se usa el estándar) | Cuenta como victoria; no cuenta en los desempates |
 | **Pokémon** | V 3 · E 1 · D 0 | Puntos → OMW% → OOMW% → enfrentamiento directo (solo si son exactamente 2 empatados y jugaron entre sí) | Mínimo 25%, máximo 100%. Si el oponente se retiró, su máximo es 75% | Cuenta como victoria, pero **no cuenta como ronda jugada** ni como oponente |
 | **Yu-Gi-Oh** (Konami) | V 3 · D 0 | Puntos → OMW% → OOMW% → suma de cuadrados de las rondas perdidas (el oficial los junta en un número `AABBBCCCDDD`, con porcentajes redondeados a una décima) | Sin piso oficial | Cuenta como victoria |
 

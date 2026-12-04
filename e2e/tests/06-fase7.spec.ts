@@ -127,7 +127,7 @@ test.describe.serial("Fase 7: metajuego, asistencia, calendario y versión 1.0",
 
   test("versión 1.0 y actualizador sin configurar fuera de Tauri", async ({ page, request }) => {
     const health = await (await request.get(`${API}/health`)).json();
-    expect(health.version).toBe("1.0.0");
+    expect(health.version).toBe("1.0.1");
     await loginUI(page, ADMIN);
     await page.goto("/#/configuracion/acerca");
     await expect(page.getByText("Las actualizaciones automáticas no están configuradas en esta versión").first()).toBeVisible();
